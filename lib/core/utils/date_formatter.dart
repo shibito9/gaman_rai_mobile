@@ -2,43 +2,68 @@ import 'package:intl/intl.dart';
 
 /// Utilidades para formateo de fechas
 class DateFormatter {
-  static final DateFormat _dateDisplayFormat = DateFormat('yyyy-MM-dd');
-  static final DateFormat _dateTimeFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
+  DateFormatter._();
+
+  static final DateFormat _displayFormat = DateFormat('dd/MM/yyyy');
   static final DateFormat _periodFormat = DateFormat('yyyy-MM');
-  
-  /// Formatea una fecha para visualización
-  static String formatDisplay(DateTime date) {
-    return _dateDisplayFormat.format(date);
-  }
-  
-  /// Formatea una fecha con hora
-  static String formatDateTime(DateTime date) {
-    return _dateTimeFormat.format(date);
-  }
-  
-  /// Formatea una fecha como periodo mensual (YYYY-MM)
-  static String formatPeriod(DateTime date) {
-    return _periodFormat.format(date);
-  }
-  
-  /// TODO: Implementar parseo de string a DateTime
-  /// Convierte un string de fecha a DateTime
-  static DateTime? parse(String dateString) {
-    // TODO: Implementar lógica de parseo para diferentes formatos
+  static final DateFormat _spanishFormat = DateFormat("dd 'de' MMMM 'de' yyyy", 'es_ES');
+
+  /// Parsea fecha desde DateTime o string (yyyy-MM-dd o dd/MM/yyyy)
+  static DateTime? parseOperationDate(dynamic value) {
+    if (value == null) return null;
+    
+    // Si ya es DateTime, retornarlo
+    if (value is DateTime) {
+      return value;
+    }
+    
+    String text = value.toString().trim();
+    
+    // Intentar formato yyyy-MM-dd
+    if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(text)) {
+      final parts = text.split('-');
+      try {
+        return DateTime(
+          int.parse(parts[0]),
+          int.parse(parts[1]),
+          int.parse(parts[2]),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+    
+    // Intentar formato dd/MM/yyyy
+    if (RegExp(r'^\d{2}/\d{2}/\d{4}$').hasMatch(text)) {
+      final parts = text.split('/');
+      try {
+        return DateTime(
+          int.parse(parts[2]),
+          int.parse(parts[1]),
+          int.parse(parts[0]),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+    
     return null;
   }
-  
-  /// TODO: Implementar parseo de fechas desde Excel
-  /// Convierte valores de fecha desde Excel
-  static DateTime? parseFromExcel(dynamic value) {
-    // TODO: Implementar lógica de parseo desde Excel
-    return null;
+
+  /// Formatea fecha a dd/MM/yyyy
+  static String formatDate(DateTime? value) {
+    if (value == null) return '';
+    return _displayFormat.format(value);
   }
-  
-  /// TODO: Implementar extracción de periodo
-  /// Extrae el periodo mensual de una fecha
-  static String extractPeriod(DateTime date) {
-    // TODO: Implementar lógica de extracción
-    return formatPeriod(date);
+
+  /// Retorna periodo yyyy-MM
+  static String getPeriod(DateTime? value) {
+    if (value == null) return '';
+    return _periodFormat.format(value);
+  }
+
+  /// Convierte fecha a texto en español: 04 de mayo de 2026
+  static String dateToSpanishText(DateTime value) {
+    return _spanishFormat.format(value);
   }
 }

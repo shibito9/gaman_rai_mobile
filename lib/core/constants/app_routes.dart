@@ -1,5 +1,7 @@
 /// Rutas de navegación de la aplicación
 class AppRoutes {
+  AppRoutes._();
+
   static const String home = '/';
   static const String importExcel = '/import-excel';
   static const String dailyRai = '/daily-rai';
