@@ -1,39 +1,78 @@
-/// Modelo de configuración de la aplicación
+/// Modelo de configuración local de la aplicación
 class AppSettingsModel {
+  final int? id;
   final String analystName;
   final String branch;
   final String city;
   final String companyName;
   final double threshold;
   final int lastRoiNumber;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   AppSettingsModel({
+    this.id,
     required this.analystName,
     required this.branch,
     required this.city,
     required this.companyName,
     required this.threshold,
     required this.lastRoiNumber,
-    required this.createdAt,
-    required this.updatedAt,
+    this.createdAt,
+    this.updatedAt,
   });
 
-  /// TODO: Implementar fromMap para crear desde SQLite
+  /// Crea desde Map (desde SQLite)
   factory AppSettingsModel.fromMap(Map<String, dynamic> map) {
-    // TODO: Implementar lógica de mapeo desde SQLite
-    throw UnimplementedError();
+    return AppSettingsModel(
+      id: map['id'] as int?,
+      analystName: map['analyst_name'] as String,
+      branch: map['branch'] as String,
+      city: map['city'] as String,
+      companyName: map['company_name'] as String,
+      threshold: (map['threshold'] as num).toDouble(),
+      lastRoiNumber: map['last_roi_number'] as int,
+      createdAt: map['created_at'] != null
+          ? DateTime.parse(map['created_at'] as String)
+          : null,
+      updatedAt: map['updated_at'] != null
+          ? DateTime.parse(map['updated_at'] as String)
+          : null,
+    );
   }
 
-  /// TODO: Implementar toMap para guardar en SQLite
+  /// Convierte a Map (para guardar en SQLite)
   Map<String, dynamic> toMap() {
-    // TODO: Implementar lógica de mapeo a SQLite
-    throw UnimplementedError();
+    return {
+      'id': id,
+      'analyst_name': analystName,
+      'branch': branch,
+      'city': city,
+      'company_name': companyName,
+      'threshold': threshold,
+      'last_roi_number': lastRoiNumber,
+      'created_at': createdAt?.toIso8601String(),
+      'updated_at': updatedAt?.toIso8601String(),
+    };
   }
 
-  /// TODO: Implementar copyWith para inmutabilidad
+  /// Factory para crear configuración con valores por defecto
+  factory AppSettingsModel.defaultSettings() {
+    final now = DateTime.now();
+    return AppSettingsModel(
+      analystName: '',
+      branch: '434-BUENA',
+      city: 'MEDELLIN',
+      companyName: 'Negocios del Cesar SAS',
+      threshold: 7000000,
+      lastRoiNumber: 0,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
   AppSettingsModel copyWith({
+    int? id,
     String? analystName,
     String? branch,
     String? city,
@@ -44,6 +83,7 @@ class AppSettingsModel {
     DateTime? updatedAt,
   }) {
     return AppSettingsModel(
+      id: id ?? this.id,
       analystName: analystName ?? this.analystName,
       branch: branch ?? this.branch,
       city: city ?? this.city,

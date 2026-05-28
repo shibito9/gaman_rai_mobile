@@ -1,6 +1,7 @@
 /// Modelo de RAI continuo/mensual
 class MonthlyRaiModel {
-  final String roiNumber;
+  final int? id;
+  final int roiNumber;
   final String documento;
   final String cliente;
   final String periodo;
@@ -15,10 +16,11 @@ class MonthlyRaiModel {
   final String clienteFrecuente;
   final String operacionesVigentes;
   final String? observaciones;
-  final DateTime fechaReporte;
+  final DateTime? fechaReporte;
   final String? pdfPath;
 
   MonthlyRaiModel({
+    this.id,
     required this.roiNumber,
     required this.documento,
     required this.cliente,
@@ -34,25 +36,69 @@ class MonthlyRaiModel {
     required this.clienteFrecuente,
     required this.operacionesVigentes,
     this.observaciones,
-    required this.fechaReporte,
+    this.fechaReporte,
     this.pdfPath,
   });
 
-  /// TODO: Implementar fromMap para crear desde SQLite
+  /// Crea desde Map (desde SQLite)
   factory MonthlyRaiModel.fromMap(Map<String, dynamic> map) {
-    // TODO: Implementar lógica de mapeo desde SQLite
-    throw UnimplementedError();
+    return MonthlyRaiModel(
+      id: map['id'] as int?,
+      roiNumber: map['roi_number'] as int,
+      documento: map['documento'] as String,
+      cliente: map['cliente'] as String,
+      periodo: map['periodo'] as String,
+      contratos: (map['contratos'] as String).split('|'),
+      contratosTexto: map['contratos_texto'] as String,
+      fechasTexto: map['fechas_texto'] as String,
+      montoTotal: (map['monto_total'] as num).toDouble(),
+      joyeria: map['joyeria'] as String,
+      ciudad: map['ciudad'] as String,
+      descripcionJoyas: map['descripcion_joyas'] as String,
+      familias: (map['familias'] as String).split('|'),
+      clienteFrecuente: map['cliente_frecuente'] as String,
+      operacionesVigentes: map['operaciones_vigentes'] as String,
+      observaciones: map['observaciones'] as String?,
+      fechaReporte: map['fecha_reporte'] != null
+          ? DateTime.parse(map['fecha_reporte'] as String)
+          : null,
+      pdfPath: map['pdf_path'] as String?,
+    );
   }
 
-  /// TODO: Implementar toMap para guardar en SQLite
+  /// Convierte a Map (para guardar en SQLite)
   Map<String, dynamic> toMap() {
-    // TODO: Implementar lógica de mapeo a SQLite
-    throw UnimplementedError();
+    return {
+      'id': id,
+      'roi_number': roiNumber,
+      'documento': documento,
+      'cliente': cliente,
+      'periodo': periodo,
+      'contratos': contratos.join('|'),
+      'contratos_texto': contratosTexto,
+      'fechas_texto': fechasTexto,
+      'monto_total': montoTotal,
+      'joyeria': joyeria,
+      'ciudad': ciudad,
+      'descripcion_joyas': descripcionJoyas,
+      'familias': familias.join('|'),
+      'cliente_frecuente': clienteFrecuente,
+      'operaciones_vigentes': operacionesVigentes,
+      'observaciones': observaciones,
+      'fecha_reporte': fechaReporte?.toIso8601String(),
+      'pdf_path': pdfPath,
+    };
   }
 
-  /// TODO: Implementar copyWith para inmutabilidad
+  /// Retorna el tipo de RAI
+  String get type => 'monthly_continuo';
+
+  /// Retorna clave compuesta documento_periodo
+  String get documentPeriodKey => '${documento}_$periodo';
+
   MonthlyRaiModel copyWith({
-    String? roiNumber,
+    int? id,
+    int? roiNumber,
     String? documento,
     String? cliente,
     String? periodo,
@@ -71,6 +117,7 @@ class MonthlyRaiModel {
     String? pdfPath,
   }) {
     return MonthlyRaiModel(
+      id: id ?? this.id,
       roiNumber: roiNumber ?? this.roiNumber,
       documento: documento ?? this.documento,
       cliente: cliente ?? this.cliente,
