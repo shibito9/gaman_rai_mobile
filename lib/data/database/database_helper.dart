@@ -11,7 +11,7 @@ class DatabaseHelper {
   DatabaseHelper._internal();
 
   /// Nombre de la base de datos
-  static const String _databaseName = 'gaman_rai.db';
+  static const String _databaseName = 'gaman_rai_mobile.db';
 
   /// Versión de la base de datos
   static const int _databaseVersion = 1;
@@ -42,7 +42,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE rai_history (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        roi_number TEXT NOT NULL,
+        roi_number INTEGER NOT NULL,
         type TEXT NOT NULL,
         contract TEXT,
         document TEXT,
@@ -60,11 +60,11 @@ class DatabaseHelper {
       CREATE TABLE processed_contracts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         contract TEXT UNIQUE NOT NULL,
-        roi_number TEXT NOT NULL,
-        document TEXT NOT NULL,
-        client TEXT NOT NULL,
-        amount REAL NOT NULL,
-        operation_date TEXT NOT NULL,
+        roi_number INTEGER NOT NULL,
+        document TEXT,
+        client TEXT,
+        amount REAL,
+        operation_date TEXT,
         created_at TEXT NOT NULL
       )
     ''');
@@ -76,10 +76,10 @@ class DatabaseHelper {
         document TEXT NOT NULL,
         period TEXT NOT NULL,
         document_period_key TEXT UNIQUE NOT NULL,
-        roi_number TEXT NOT NULL,
-        client TEXT NOT NULL,
-        total_amount REAL NOT NULL,
-        contracts_text TEXT NOT NULL,
+        roi_number INTEGER NOT NULL,
+        client TEXT,
+        total_amount REAL,
+        contracts_text TEXT,
         created_at TEXT NOT NULL
       )
     ''');
@@ -87,22 +87,21 @@ class DatabaseHelper {
     // Tabla app_settings
     await db.execute('''
       CREATE TABLE app_settings (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id INTEGER PRIMARY KEY,
         analyst_name TEXT,
         branch TEXT,
         city TEXT,
         company_name TEXT,
         threshold REAL,
         last_roi_number INTEGER,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
+        created_at TEXT,
+        updated_at TEXT
       )
     ''');
 
-    // TODO: Crear índices para optimizar consultas
-    // await db.execute('CREATE INDEX idx_rai_history_type ON rai_history(type)');
-    // await db.execute('CREATE INDEX idx_processed_contracts_document ON processed_contracts(document)');
-    // await db.execute('CREATE INDEX idx_processed_monthly_document ON processed_monthly(document)');
+    // Índices útiles
+    await db.execute('CREATE INDEX idx_rai_history_type ON rai_history(type)');
+    await db.execute('CREATE INDEX idx_rai_history_generated_at ON rai_history(generated_at DESC)');
   }
 
   /// Maneja upgrades de la base de datos
@@ -202,5 +201,14 @@ class DatabaseHelper {
   Future<void> close() async {
     final db = await database;
     await db.close();
+  }
+
+  /// Limpia la base de datos para testing (PRECAUCIÓN: solo usar en desarrollo/testing)
+  Future<void> clearDatabaseForTesting() async {
+    final db = await database;
+    await db.delete('rai_history');
+    await db.delete('processed_contracts');
+    await db.delete('processed_monthly');
+    await db.delete('app_settings');
   }
 }
