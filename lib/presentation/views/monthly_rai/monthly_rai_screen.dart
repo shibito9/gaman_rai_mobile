@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/monthly_rai_view_model.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/app_routes.dart';
 
 /// Pantalla para procesar RAI continuo/mensual
 class MonthlyRaiScreen extends StatelessWidget {
@@ -58,7 +59,9 @@ class _MonthlyRaiContent extends StatelessWidget {
                   ElevatedButton.icon(
                     icon: const Icon(Icons.play_arrow),
                     label: const Text(AppStrings.importProcessButton),
-                    onPressed: viewModel.processMonthlyRai,
+                    onPressed: () {
+                      Navigator.pushNamed(context, AppRoutes.importExcel);
+                    },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),

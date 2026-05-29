@@ -40,7 +40,7 @@ class _ImportExcelContent extends StatelessWidget {
                       ElevatedButton.icon(
                         icon: const Icon(Icons.upload_file),
                         label: const Text(AppStrings.selectFileButton),
-                        onPressed: viewModel.selectExcelFile,
+                        onPressed: viewModel.pickAndImportExcel,
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
@@ -64,10 +64,10 @@ class _ImportExcelContent extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
-                                  'Registros leídos: ${viewModel.recordsCount}',
+                                  'Registros leídos: ${viewModel.totalContracts}',
                                   style: Theme.of(context).textTheme.bodyMedium,
                                 ),
-                                if (viewModel.columnErrors.isNotEmpty) ...[
+                                if (viewModel.missingColumns.isNotEmpty) ...[
                                   const SizedBox(height: 8),
                                   Text(
                                     '${AppStrings.columnErrors}:',
@@ -76,9 +76,9 @@ class _ImportExcelContent extends StatelessWidget {
                                         ),
                                   ),
                                   const SizedBox(height: 4),
-                                  ...viewModel.columnErrors.map(
-                                    (error) => Text(
-                                      '• $error',
+                                  ...viewModel.missingColumns.map(
+                                    (column) => Text(
+                                      '• $column',
                                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                             color: Theme.of(context).colorScheme.error,
                                           ),

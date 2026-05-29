@@ -1,72 +1,87 @@
 import 'package:flutter/foundation.dart';
 import '../../data/models/contract_model.dart';
+import '../../domain/use_cases/import_excel_use_case.dart';
+import '../../domain/use_cases/validate_excel_columns_use_case.dart';
+import '../../data/repositories/excel_repository.dart';
 
 /// ViewModel para la pantalla ImportExcel
 class ImportExcelViewModel extends ChangeNotifier {
+  final ImportExcelUseCase _importExcelUseCase;
+  final ValidateExcelColumnsUseCase _validateExcelColumnsUseCase;
+
   bool _isLoading = false;
   String? _errorMessage;
   String? _selectedFilePath;
   String? _selectedFileName;
-  int _recordsCount = 0;
-  List<String> _columnErrors = [];
   List<ContractModel> _contracts = [];
+  List<String> _missingColumns = [];
+
+  ImportExcelViewModel()
+      : _importExcelUseCase = ImportExcelUseCase(ExcelRepository()),
+        _validateExcelColumnsUseCase = ValidateExcelColumnsUseCase(ExcelRepository());
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   String? get selectedFilePath => _selectedFilePath;
   String? get selectedFileName => _selectedFileName;
-  int get recordsCount => _recordsCount;
-  List<String> get columnErrors => _columnErrors;
   List<ContractModel> get contracts => _contracts;
+  List<String> get missingColumns => _missingColumns;
 
-  /// TODO: Implementar selección de archivo Excel
-  /// Abre el selector de archivos y procesa el Excel seleccionado
-  Future<void> selectExcelFile() async {
-    // TODO: Implementar flujo completo:
-    // 1. Usar file_picker para seleccionar archivo
-    // 2. Validar extensión del archivo
-    // 3. Leer archivo usando ExcelRepository
-    // 4. Validar columnas requeridas
-    // 5. Actualizar estado con resultados
+  int get totalContracts => _contracts.length;
+  bool get hasData => _contracts.isNotEmpty;
+  bool get hasErrors => _errorMessage != null || _missingColumns.isNotEmpty;
+
+  /// Selecciona y procesa un archivo Excel
+  Future<void> pickAndImportExcel() async {
+    debugPrint('ImportExcel: Botón presionado, iniciando selección de archivo');
+    _clearError();
+    _missingColumns.clear();
     _setLoading(true);
+
     try {
-      // TODO: Implementar lógica
+      final result = await _importExcelUseCase.execute();
+
+      if (result.hasError) {
+        debugPrint('ImportExcel: Error - ${result.errorMessage}');
+        _setError(result.errorMessage);
+        _setLoading(false);
+        return;
+      }
+
+      if (result.filePath != null) {
+        debugPrint('ImportExcel: Archivo seleccionado - ${result.fileName}');
+        _selectedFilePath = result.filePath;
+        _selectedFileName = result.fileName;
+        _contracts = result.contracts;
+        debugPrint('ImportExcel: Contratos leídos - ${result.totalRows}');
+
+        // Validar columnas si hay archivo
+        if (result.filePath != null) {
+          final validation = await _validateExcelColumnsUseCase.execute(result.filePath!);
+          if (!validation.isValid) {
+            debugPrint('ImportExcel: Columnas faltantes - ${validation.missingColumns}');
+            _missingColumns = validation.missingColumns;
+          }
+        }
+      }
+
       _setLoading(false);
     } catch (e) {
+      debugPrint('ImportExcel: Error capturado - ${e.toString()}');
       _setError(e.toString());
       _setLoading(false);
     }
+
+    notifyListeners();
   }
 
-  /// TODO: Implementar validación de columnas
-  /// Valida que el archivo tenga las columnas requeridas
-  Future<bool> validateColumns() async {
-    // TODO: Implementar lógica de validación
-    return true;
-  }
-
-  /// TODO: Implementar lectura de contratos
-  /// Lee los contratos del archivo Excel
-  Future<void> readContracts() async {
-    // TODO: Implementar lógica de lectura
-    _setLoading(true);
-    try {
-      // TODO: Implementar lógica
-      _setLoading(false);
-    } catch (e) {
-      _setError(e.toString());
-      _setLoading(false);
-    }
-  }
-
-  /// TODO: Implementar limpieza de selección
   /// Limpia la selección actual
   void clearSelection() {
     _selectedFilePath = null;
     _selectedFileName = null;
-    _recordsCount = 0;
-    _columnErrors = [];
     _contracts = [];
+    _missingColumns.clear();
+    _clearError();
     notifyListeners();
   }
 
@@ -80,7 +95,12 @@ class ImportExcelViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _clearError() {
+    _errorMessage = null;
+  }
+
   void clearError() {
-    _setError(null);
+    _clearError();
+    notifyListeners();
   }
 }

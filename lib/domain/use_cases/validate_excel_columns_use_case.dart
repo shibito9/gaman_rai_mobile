@@ -1,4 +1,5 @@
 import '../../data/repositories/excel_repository.dart';
+import '../../core/utils/validators.dart';
 
 /// Caso de uso para validar columnas de Excel
 class ValidateExcelColumnsUseCase {
@@ -6,15 +7,30 @@ class ValidateExcelColumnsUseCase {
 
   ValidateExcelColumnsUseCase(this._excelRepository);
 
-  /// TODO: Implementar validación completa de columnas
   /// Valida que el archivo Excel tenga todas las columnas requeridas
   Future<ValidationResult> execute(String filePath) async {
-    // TODO: Implementar flujo completo:
-    // 1. Obtener nombres de columnas del archivo
-    // 2. Validar contra RaiConstants.requiredColumns
-    // 3. Usar Validators.validateRequiredColumns()
-    // 4. Retornar resultado con columnas faltantes si aplica
-    throw UnimplementedError();
+    try {
+      // Obtener columnas normalizadas del archivo
+      final columns = await _excelRepository.getNormalizedColumns(filePath);
+      
+      // Validar columnas requeridas
+      final missingColumns = Validators.validateRequiredColumns(columns);
+      
+      if (missingColumns.isEmpty) {
+        return ValidationResult(isValid: true);
+      } else {
+        return ValidationResult(
+          isValid: false,
+          missingColumns: missingColumns,
+          errorMessage: 'Faltan columnas obligatorias: ${missingColumns.join(', ')}',
+        );
+      }
+    } catch (e) {
+      return ValidationResult(
+        isValid: false,
+        errorMessage: 'Error al validar columnas: ${e.toString()}',
+      );
+    }
   }
 }
 
