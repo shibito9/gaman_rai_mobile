@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/daily_rai_view_model.dart';
 import '../../../core/constants/app_strings.dart';
-import '../../../core/constants/app_routes.dart';
 
 /// Pantalla para procesar RAI diario
 class DailyRaiScreen extends StatelessWidget {
@@ -45,7 +44,7 @@ class _DailyRaiContent extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          AppStrings.dailyRaiDescription,
+                          'Importa un archivo XLSX para detectar contratos iguales o superiores a \$7.000.000.',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
@@ -57,47 +56,100 @@ class _DailyRaiContent extends StatelessWidget {
                   const Center(child: CircularProgressIndicator())
                 else ...[
                   ElevatedButton.icon(
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text(AppStrings.importProcessButton),
-                    onPressed: () {
-                      Navigator.pushNamed(context, AppRoutes.importExcel);
-                    },
+                    icon: const Icon(Icons.upload_file),
+                    label: const Text('Importar y procesar XLSX'),
+                    onPressed: viewModel.importAndProcessDailyRai,
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                   ),
                   const SizedBox(height: 24),
+                  if (viewModel.hasImportedFile) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Archivo seleccionado: ${viewModel.selectedFileName}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Registros leídos: ${viewModel.totalRows}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'RAIS diarios encontrados: ${viewModel.totalCandidates}',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
                   Text(
-                    AppStrings.pendingResults,
+                    'Resultados:',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
                   Expanded(
-                    child: viewModel.raiRecords.isEmpty
-                        ? Center(
-                            child: Text(
-                              'No hay resultados pendientes',
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    color: Colors.grey,
-                                  ),
-                            ),
-                          )
-                        : ListView.builder(
-                            itemCount: viewModel.raiRecords.length,
+                    child: viewModel.hasCandidates
+                        ? ListView.builder(
+                            itemCount: viewModel.dailyCandidates.length,
                             itemBuilder: (context, index) {
-                              final record = viewModel.raiRecords[index];
+                              final record = viewModel.dailyCandidates[index];
                               return Card(
-                                child: ListTile(
-                                  title: Text(record.contrato),
-                                  subtitle: Text(record.cliente),
-                                  trailing: Text(
-                                    '\$${record.monto.toStringAsFixed(0)}',
-                                    style: Theme.of(context).textTheme.titleSmall,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'ROI N° ${record.roiNumber}',
+                                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text('Contrato: ${record.contrato}'),
+                                      Text('Cliente: ${record.cliente}'),
+                                      Text('Documento: ${record.documento}'),
+                                      Text('Monto: \$${record.monto.toStringAsFixed(0)}'),
+                                      Text('Fecha: ${record.fechaOperacion != null ? record.fechaOperacion.toString().split(' ')[0] : 'N/A'}'),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Joyas: ${record.descripcionJoyas}',
+                                        style: Theme.of(context).textTheme.bodySmall,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               );
                             },
-                          ),
+                          )
+                        : viewModel.hasImportedFile
+                            ? Center(
+                                child: Text(
+                                  'No se encontraron contratos que cumplan el criterio.',
+                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                        color: Colors.grey,
+                                      ),
+                                ),
+                              )
+                            : Center(
+                                child: Text(
+                                  'No hay resultados pendientes',
+                                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                        color: Colors.grey,
+                                      ),
+                                ),
+                              ),
                   ),
                 ],
                 if (viewModel.errorMessage != null) ...[
