@@ -1,14 +1,6 @@
-import 'package:intl/intl.dart';
-
 /// Utilidades para formateo de moneda
 class CurrencyFormatter {
   CurrencyFormatter._();
-
-  static final NumberFormat _currencyFormat = NumberFormat.currency(
-    locale: 'es_CO',
-    symbol: '\$',
-    decimalDigits: 0,
-  );
 
   /// Parsea un valor a double desde números o strings con $, puntos o comas
   static double parseMoney(dynamic value) {
@@ -35,9 +27,28 @@ class CurrencyFormatter {
     return parsed ?? 0.0;
   }
 
-  /// Formatea un valor a formato colombiano: $ 7.000.000
+  /// Formatea un valor a formato colombiano: $ 13.000.000
   static String formatCurrency(dynamic value) {
     final numValue = parseMoney(value);
-    return _currencyFormat.format(numValue);
+    
+    // Formateo manual para asegurar formato colombiano correcto
+    final intValue = numValue.toInt();
+    
+    // Convertir a string y agregar separadores de miles
+    final stringValue = intValue.toString();
+    final buffer = StringBuffer();
+    
+    int count = 0;
+    for (int i = stringValue.length - 1; i >= 0; i--) {
+      if (count > 0 && count % 3 == 0) {
+        buffer.write('.');
+      }
+      buffer.write(stringValue[i]);
+      count++;
+    }
+    
+    final formattedNumber = buffer.toString().split('').reversed.join('');
+    
+    return '\$ $formattedNumber';
   }
 }

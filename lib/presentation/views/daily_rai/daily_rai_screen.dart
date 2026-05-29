@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/daily_rai_view_model.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/utils/date_formatter.dart';
+import '../../../core/utils/currency_formatter.dart';
 
 /// Pantalla para procesar RAI diario
 class DailyRaiScreen extends StatelessWidget {
@@ -120,8 +122,8 @@ class _DailyRaiContent extends StatelessWidget {
                                       Text('Contrato: ${record.contrato}'),
                                       Text('Cliente: ${record.cliente}'),
                                       Text('Documento: ${record.documento}'),
-                                      Text('Monto: \$${record.monto.toStringAsFixed(0)}'),
-                                      Text('Fecha: ${record.fechaOperacion != null ? record.fechaOperacion.toString().split(' ')[0] : 'N/A'}'),
+                                      Text('Monto: ${CurrencyFormatter.formatCurrency(record.monto)}'),
+                                      Text('Fecha: ${DateFormatter.formatDate(record.fechaOperacion).isNotEmpty ? DateFormatter.formatDate(record.fechaOperacion) : 'N/A'}'),
                                       const SizedBox(height: 4),
                                       Text(
                                         'Joyas: ${record.descripcionJoyas}',

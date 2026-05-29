@@ -8,7 +8,7 @@ class DateFormatter {
   static final DateFormat _periodFormat = DateFormat('yyyy-MM');
   static final DateFormat _spanishFormat = DateFormat("dd 'de' MMMM 'de' yyyy", 'es_ES');
 
-  /// Parsea fecha desde DateTime o string (yyyy-MM-dd o dd/MM/yyyy)
+  /// Parsea fecha desde DateTime o string (yyyy-MM-dd, yyyy-MM-dd HH:mm:ss, dd/MM/yyyy, dd/MM/yyyy HH:mm:ss)
   static DateTime? parseOperationDate(dynamic value) {
     if (value == null) return null;
     
@@ -19,7 +19,22 @@ class DateFormatter {
     
     String text = value.toString().trim();
     
-    // Intentar formato yyyy-MM-dd
+    // Intentar formato yyyy-MM-dd HH:mm:ss (con hora)
+    if (RegExp(r'^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$').hasMatch(text)) {
+      final parts = text.split(' ');
+      try {
+        final dateParts = parts[0].split('-');
+        return DateTime(
+          int.parse(dateParts[0]),
+          int.parse(dateParts[1]),
+          int.parse(dateParts[2]),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+    
+    // Intentar formato yyyy-MM-dd (sin hora)
     if (RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(text)) {
       final parts = text.split('-');
       try {
@@ -33,7 +48,22 @@ class DateFormatter {
       }
     }
     
-    // Intentar formato dd/MM/yyyy
+    // Intentar formato dd/MM/yyyy HH:mm:ss (con hora)
+    if (RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}$').hasMatch(text)) {
+      final parts = text.split(' ');
+      try {
+        final dateParts = parts[0].split('/');
+        return DateTime(
+          int.parse(dateParts[2]),
+          int.parse(dateParts[1]),
+          int.parse(dateParts[0]),
+        );
+      } catch (_) {
+        return null;
+      }
+    }
+    
+    // Intentar formato dd/MM/yyyy (sin hora)
     if (RegExp(r'^\d{2}/\d{2}/\d{4}$').hasMatch(text)) {
       final parts = text.split('/');
       try {
