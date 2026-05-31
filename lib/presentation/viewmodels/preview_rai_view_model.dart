@@ -1,10 +1,18 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../data/models/rai_record_model.dart';
 import '../../data/models/monthly_rai_model.dart';
+import '../../data/repositories/pdf_repository.dart';
 
 /// ViewModel para la pantalla PreviewRai
 class PreviewRaiViewModel extends ChangeNotifier {
+  final PdfRepository _pdfRepository = PdfRepository();
+
   bool _isLoading = false;
+  bool _isGeneratingPdf = false;
   String? _errorMessage;
   RaiRecordModel? _dailyRaiRecord;
   MonthlyRaiModel? _monthlyRaiRecord;
@@ -14,6 +22,7 @@ class PreviewRaiViewModel extends ChangeNotifier {
   String? _observaciones;
 
   bool get isLoading => _isLoading;
+  bool get isGeneratingPdf => _isGeneratingPdf;
   String? get errorMessage => _errorMessage;
   RaiRecordModel? get dailyRaiRecord => _dailyRaiRecord;
   MonthlyRaiModel? get monthlyRaiRecord => _monthlyRaiRecord;
@@ -74,6 +83,99 @@ class PreviewRaiViewModel extends ChangeNotifier {
     return null; // Validación exitosa
   }
 
+  /// Confirma y genera PDF para RAI diario
+  Future<String?> confirmAndGenerateDailyPdf() async {
+    // Validar datos manuales
+    final validationError = validateAndConfirm();
+    if (validationError != null) {
+      _setError(validationError);
+      return null;
+    }
+
+    if (_dailyRaiRecord == null) {
+      _setError('No hay registro RAI diario para generar PDF');
+      return null;
+    }
+
+    _setGeneratingPdf(true);
+    _clearError();
+
+    try {
+      // Crear copia del RaiRecordModel con datos confirmados
+      final updatedRecord = _dailyRaiRecord!.copyWith(
+        clienteFrecuente: _clienteFrecuente,
+        operacionesVigentes: _operacionesVigentes,
+        observaciones: _observaciones,
+      );
+
+      // Generar PDF
+      final pdfFile = await _pdfRepository.generateDailyRaiPdf(updatedRecord);
+      _generatedPdfPath = pdfFile.path;
+
+      debugPrint('PreviewRaiViewModel: PDF generado en ${pdfFile.path}');
+
+      _setGeneratingPdf(false);
+      return pdfFile.path;
+    } catch (e) {
+      _setError('Error al generar PDF: ${e.toString()}');
+      debugPrint('PreviewRaiViewModel: Error al generar PDF - $e');
+      _setGeneratingPdf(false);
+      return null;
+    }
+  }
+
+  /// Abre la vista previa del PDF generado
+  Future<void> previewPdf() async {
+    if (_generatedPdfPath == null || _generatedPdfPath!.isEmpty) {
+      _setError('No hay PDF generado para vista previa');
+      return;
+    }
+
+    final file = File(_generatedPdfPath!);
+    if (!file.existsSync()) {
+      _setError('El archivo PDF no existe: ${_generatedPdfPath}');
+      return;
+    }
+
+    try {
+      await Printing.layoutPdf(
+        onLayout: (PdfPageFormat format) async {
+          final bytes = await file.readAsBytes();
+          return bytes;
+        },
+        name: file.path.split('/').last,
+      );
+    } catch (e) {
+      _setError('Error al abrir vista previa: ${e.toString()}');
+      debugPrint('PreviewRaiViewModel: Error al abrir vista previa - $e');
+    }
+  }
+
+  /// Comparte el PDF generado
+  Future<void> sharePdf() async {
+    if (_generatedPdfPath == null || _generatedPdfPath!.isEmpty) {
+      _setError('No hay PDF generado para compartir');
+      return;
+    }
+
+    final file = File(_generatedPdfPath!);
+    if (!file.existsSync()) {
+      _setError('El archivo PDF no existe: ${_generatedPdfPath}');
+      return;
+    }
+
+    try {
+      await Share.shareXFiles(
+        [XFile(_generatedPdfPath!)],
+        subject: 'Reporte RAI',
+        text: 'Adjunto reporte RAI generado',
+      );
+    } catch (e) {
+      _setError('Error al compartir PDF: ${e.toString()}');
+      debugPrint('PreviewRaiViewModel: Error al compartir PDF - $e');
+    }
+  }
+
   /// Genera el PDF del RAI actual
   Future<void> generatePdf() async {
     // TODO: Implementar flujo completo:
@@ -106,16 +208,6 @@ class PreviewRaiViewModel extends ChangeNotifier {
     }
   }
 
-  /// Vista previa de PDF
-  Future<void> previewPdf() async {
-    // TODO: Implementar lógica usando GenerateRaiPdfUseCase.previewPdf()
-  }
-
-  /// Comparte el PDF generado
-  Future<void> sharePdf() async {
-    // TODO: Implementar lógica usando GenerateRaiPdfUseCase.sharePdf()
-  }
-
   /// Abre el diálogo de impresión del sistema
   Future<void> printPdf() async {
     // TODO: Implementar lógica usando GenerateRaiPdfUseCase.printPdf()
@@ -137,12 +229,22 @@ class PreviewRaiViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _setGeneratingPdf(bool value) {
+    _isGeneratingPdf = value;
+    notifyListeners();
+  }
+
   void _setError(String? error) {
     _errorMessage = error;
     notifyListeners();
   }
 
+  void _clearError() {
+    _errorMessage = null;
+  }
+
   void clearError() {
-    _setError(null);
+    _clearError();
+    notifyListeners();
   }
 }

@@ -75,6 +75,90 @@ class _PreviewRaiContentState extends State<_PreviewRaiContent> {
                 _buildConfirmationControls(context, viewModel),
                 const SizedBox(height: 24),
                 _buildConfirmButton(context, viewModel),
+                const SizedBox(height: 16),
+                if (viewModel.generatedPdfPath != null) ...[
+                  Card(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.picture_as_pdf,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'PDF generado',
+                                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      viewModel.generatedPdfPath!.split('/').last,
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  icon: const Icon(Icons.visibility),
+                                  label: const Text('Vista previa PDF'),
+                                  onPressed: () async {
+                                    await viewModel.previewPdf();
+                                    if (!context.mounted) return;
+                                    if (viewModel.errorMessage != null) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(viewModel.errorMessage!),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  icon: const Icon(Icons.share),
+                                  label: const Text('Compartir PDF'),
+                                  onPressed: () async {
+                                    await viewModel.sharePdf();
+                                    if (!context.mounted) return;
+                                    if (viewModel.errorMessage != null) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(viewModel.errorMessage!),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 if (viewModel.errorMessage != null) ...[
                   const SizedBox(height: 16),
                   _buildErrorCard(context, viewModel),
@@ -244,22 +328,50 @@ class _PreviewRaiContentState extends State<_PreviewRaiContent> {
 
   Widget _buildConfirmButton(BuildContext context, PreviewRaiViewModel viewModel) {
     return ElevatedButton.icon(
-      icon: const Icon(Icons.check),
-      label: const Text('Confirmar datos'),
-      onPressed: () {
-        final error = viewModel.validateAndConfirm();
-        if (error != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(error)),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Datos confirmados. Generación PDF pendiente para la siguiente fase.'),
-            ),
-          );
-        }
-      },
+      icon: viewModel.isGeneratingPdf
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Icon(Icons.check),
+      label: Text(viewModel.isGeneratingPdf ? 'Generando PDF...' : 'Confirmar y generar PDF'),
+      onPressed: viewModel.isGeneratingPdf
+          ? null
+          : () async {
+              if (viewModel.isDaily) {
+                final pdfPath = await viewModel.confirmAndGenerateDailyPdf();
+                if (!context.mounted) return;
+                
+                if (pdfPath != null) {
+                  final fileName = pdfPath.split('/').last;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('PDF generado correctamente: $fileName'),
+                      duration: const Duration(seconds: 3),
+                    ),
+                  );
+                } else if (viewModel.errorMessage != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(viewModel.errorMessage!),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                }
+              } else {
+                // RAI mensual - no implementado todavía
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Generación de PDF mensual pendiente de implementar.'),
+                  ),
+                );
+              }
+            },
       style: ElevatedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 16),
       ),
