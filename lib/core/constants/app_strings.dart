@@ -5,6 +5,11 @@ class AppStrings {
   // App
   static const String appName = 'GAMAN RAI Mobile';
 
+  // Branding
+  static const String appSubtitle = 'Generador móvil de reportes RAI/ROI';
+  static const String appVersion = 'Versión piloto académica';
+  static const String developerCredit = 'Desarrollado por Santiago Agudelo';
+
   // Titles
   static const String dailyRaiTitle = 'Generar RAI diario';
   static const String monthlyRaiTitle = 'Generar RAI continuo/mensual';
@@ -32,6 +37,8 @@ class AppStrings {
   static const String settingsButton = 'Configuración';
   static const String dailyRaiDescription = 'Procesar contratos individuales para generar reportes RAI diarios';
   static const String monthlyRaiDescription = 'Agrupar contratos por cliente y periodo para generar reportes RAI mensuales';
+  static const String historyDescription = 'Ver historial de reportes generados';
+  static const String settingsDescription = 'Configurar parámetros de la aplicación';
   static const String importProcessButton = 'Importar/Procesar';
   static const String pendingResults = 'Resultados pendientes';
   static const String previewRaiTitle = 'Vista Previa RAI';

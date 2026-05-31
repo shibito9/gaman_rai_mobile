@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="gaman_rai_mobile"
+        android:label="GAMAN RAI Mobile"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -57,51 +57,97 @@ class _HomeContent extends StatelessWidget {
             );
           }
 
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _buildMenuButton(
+                const SizedBox(height: 32),
+                // Branding header
+                Column(
+                  children: [
+                    Text(
+                      AppStrings.homeTitle,
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      AppStrings.appSubtitle,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Colors.grey,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      AppStrings.appVersion,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.grey[600],
+                            fontStyle: FontStyle.italic,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 48),
+                // Menu cards
+                _buildMenuCard(
                   context,
                   icon: Icons.today,
-                  label: AppStrings.dailyRaiButton,
+                  title: AppStrings.dailyRaiButton,
+                  description: AppStrings.dailyRaiDescription,
                   onPressed: () {
                     viewModel.navigateToDailyRai();
                     Navigator.pushNamed(context, AppRoutes.dailyRai);
                   },
                 ),
                 const SizedBox(height: 16),
-                _buildMenuButton(
+                _buildMenuCard(
                   context,
                   icon: Icons.calendar_month,
-                  label: AppStrings.monthlyRaiButton,
+                  title: AppStrings.monthlyRaiButton,
+                  description: AppStrings.monthlyRaiDescription,
                   onPressed: () {
                     viewModel.navigateToMonthlyRai();
                     Navigator.pushNamed(context, AppRoutes.monthlyRai);
                   },
                 ),
                 const SizedBox(height: 16),
-                _buildMenuButton(
+                _buildMenuCard(
                   context,
                   icon: Icons.history,
-                  label: AppStrings.historyButton,
+                  title: AppStrings.historyButton,
+                  description: AppStrings.historyDescription,
                   onPressed: () {
                     viewModel.navigateToHistory();
                     Navigator.pushNamed(context, AppRoutes.history);
                   },
                 ),
                 const SizedBox(height: 16),
-                _buildMenuButton(
+                _buildMenuCard(
                   context,
                   icon: Icons.settings,
-                  label: AppStrings.settingsButton,
+                  title: AppStrings.settingsButton,
+                  description: AppStrings.settingsDescription,
                   onPressed: () {
                     viewModel.navigateToSettings();
                     Navigator.pushNamed(context, AppRoutes.settings);
                   },
                 ),
+                const SizedBox(height: 48),
+                // Footer
+                Text(
+                  AppStrings.developerCredit,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.grey[500],
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
               ],
             ),
           );
@@ -110,21 +156,63 @@ class _HomeContent extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuButton(
+  Widget _buildMenuCard(
     BuildContext context, {
     required IconData icon,
-    required String label,
+    required String title,
+    required String description,
     required VoidCallback onPressed,
   }) {
-    return ElevatedButton.icon(
-      icon: Icon(icon, size: 28),
-      label: Text(
-        label,
-        style: const TextStyle(fontSize: 18),
-      ),
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(vertical: 20),
+    return Card(
+      elevation: 2,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 32,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      description,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Colors.grey,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 16,
+                color: Colors.grey[400],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
