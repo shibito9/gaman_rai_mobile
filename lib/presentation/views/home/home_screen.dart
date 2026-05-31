@@ -25,6 +25,19 @@ class _HomeContent extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.homeTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: AppStrings.logoutButton,
+            onPressed: () {
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                AppRoutes.login,
+                (route) => false,
+              );
+            },
+          ),
+        ],
       ),
       body: Consumer<HomeViewModel>(
         builder: (context, viewModel, child) {

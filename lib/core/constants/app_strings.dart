@@ -53,4 +53,13 @@ class AppStrings {
   static const String companyLabel = 'Empresa';
   static const String thresholdLabel = 'Umbral mínimo';
   static const String lastRoiLabel = 'Último ROI usado';
+
+  // Login
+  static const String loginTitle = 'GAMAN RAI Mobile';
+  static const String loginSubtitle = 'Acceso seguro';
+  static const String usernameLabel = 'Usuario';
+  static const String passwordLabel = 'Contraseña';
+  static const String loginButton = 'Iniciar sesión';
+  static const String loginError = 'Usuario o contraseña incorrectos';
+  static const String logoutButton = 'Cerrar sesión';
 }
