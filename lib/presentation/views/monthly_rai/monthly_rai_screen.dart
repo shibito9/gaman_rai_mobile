@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/monthly_rai_view_model.dart';
-import '../../../core/constants/app_strings.dart';
-import '../../../core/constants/app_routes.dart';
+import '../../../core/utils/currency_formatter.dart';
 
 /// Pantalla para procesar RAI continuo/mensual
 class MonthlyRaiScreen extends StatelessWidget {
@@ -24,7 +23,7 @@ class _MonthlyRaiContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.monthlyRaiTitle),
+        title: const Text('Generar RAI continuo/mensual'),
       ),
       body: Consumer<MonthlyRaiViewModel>(
         builder: (context, viewModel, child) {
@@ -45,7 +44,7 @@ class _MonthlyRaiContent extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          AppStrings.monthlyRaiDescription,
+                          'Importa un archivo XLSX para detectar clientes con operaciones continuas en el mes.',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
@@ -57,48 +56,133 @@ class _MonthlyRaiContent extends StatelessWidget {
                   const Center(child: CircularProgressIndicator())
                 else ...[
                   ElevatedButton.icon(
-                    icon: const Icon(Icons.play_arrow),
-                    label: const Text(AppStrings.importProcessButton),
+                    icon: const Icon(Icons.upload_file),
+                    label: const Text('Importar y procesar XLSX'),
                     onPressed: () {
-                      Navigator.pushNamed(context, AppRoutes.importExcel);
+                      viewModel.importAndProcessMonthlyRai();
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Text(
-                    AppStrings.pendingResults,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: viewModel.monthlyRaiRecords.isEmpty
-                        ? Center(
-                            child: Text(
-                              'No hay resultados pendientes',
-                              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                    color: Colors.grey,
+                  if (viewModel.hasImportedFile) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Archivo seleccionado: ${viewModel.selectedFileName ?? ''}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Registros leídos: ${viewModel.totalRows}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'RAIS continuos encontrados: ${viewModel.totalCandidates}',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
                                   ),
                             ),
-                          )
-                        : ListView.builder(
-                            itemCount: viewModel.monthlyRaiRecords.length,
-                            itemBuilder: (context, index) {
-                              final record = viewModel.monthlyRaiRecords[index];
-                              return Card(
-                                child: ListTile(
-                                  title: Text(record.cliente),
-                                  subtitle: Text('${record.documento} - ${record.periodo}'),
-                                  trailing: Text(
-                                    '\$${record.montoTotal.toStringAsFixed(0)}',
-                                    style: Theme.of(context).textTheme.titleSmall,
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                  if (viewModel.hasCandidates) ...[
+                    Text(
+                      'Candidatos a RAI continuo/mensual',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: viewModel.monthlyCandidates.length,
+                        itemBuilder: (context, index) {
+                          final candidate = viewModel.monthlyCandidates[index];
+                          return Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'ROI N° ${candidate.roiNumber}',
+                                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                      ),
+                                      Text(
+                                        CurrencyFormatter.formatCurrency(candidate.montoTotal),
+                                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                              color: Theme.of(context).colorScheme.primary,
+                                            ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    candidate.cliente,
+                                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Documento: ${candidate.documento}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Periodo: ${candidate.periodo}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    'Contratos: ${candidate.contratosTexto}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Fechas: ${candidate.fechasTexto}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  const SizedBox(height: 4),
+                                  if (candidate.descripcionJoyas.isNotEmpty)
+                                    Text(
+                                      'Joyas: ${candidate.descripcionJoyas}',
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ] else if (viewModel.hasImportedFile && !viewModel.isLoading) ...[
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          'No se encontraron clientes con operaciones continuas que cumplan el criterio.',
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                color: Colors.grey,
+                              ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
                 if (viewModel.errorMessage != null) ...[
                   const SizedBox(height: 16),

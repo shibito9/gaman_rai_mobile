@@ -1,72 +1,94 @@
 import 'package:flutter/foundation.dart';
 import '../../data/models/contract_model.dart';
 import '../../data/models/monthly_rai_model.dart';
+import '../../domain/use_cases/import_excel_use_case.dart';
+import '../../domain/use_cases/process_monthly_rai_use_case.dart';
+import '../../data/repositories/excel_repository.dart';
+import '../../data/repositories/history_repository.dart';
 
 /// ViewModel para la pantalla MonthlyRai
 class MonthlyRaiViewModel extends ChangeNotifier {
+  final ImportExcelUseCase _importExcelUseCase;
+  final ProcessMonthlyRaiUseCase _processMonthlyRaiUseCase;
+
   bool _isLoading = false;
   String? _errorMessage;
-  List<ContractModel> _contracts = [];
-  List<MonthlyRaiModel> _monthlyRaiRecords = [];
-  int _currentRoiNumber = 0;
+  String? _selectedFileName;
+  String? _selectedFilePath;
+  int _totalRows = 0;
+  List<ContractModel> _importedContracts = [];
+  List<MonthlyRaiModel> _monthlyCandidates = [];
+
+  MonthlyRaiViewModel()
+      : _importExcelUseCase = ImportExcelUseCase(ExcelRepository()),
+        _processMonthlyRaiUseCase = ProcessMonthlyRaiUseCase(HistoryRepository());
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
-  List<ContractModel> get contracts => _contracts;
-  List<MonthlyRaiModel> get monthlyRaiRecords => _monthlyRaiRecords;
-  int get currentRoiNumber => _currentRoiNumber;
+  String? get selectedFileName => _selectedFileName;
+  String? get selectedFilePath => _selectedFilePath;
+  int get totalRows => _totalRows;
+  List<ContractModel> get importedContracts => _importedContracts;
+  List<MonthlyRaiModel> get monthlyCandidates => _monthlyCandidates;
 
-  /// TODO: Implementar carga de contratos
-  /// Carga los contratos desde la pantalla de importación
-  void loadContracts(List<ContractModel> contracts) {
-    _contracts = contracts;
-    notifyListeners();
-  }
+  int get totalCandidates => _monthlyCandidates.length;
+  bool get hasCandidates => _monthlyCandidates.isNotEmpty;
+  bool get hasImportedFile => _selectedFilePath != null;
+  bool get hasError => _errorMessage != null;
 
-  /// TODO: Implementar procesamiento de RAI mensual
-  /// Agrupa contratos por cliente y periodo para generar reportes RAI mensuales
-  Future<void> processMonthlyRai() async {
-    // TODO: Implementar flujo completo:
-    // 1. Agrupar contratos por documento y periodo
-    // 2. Filtrar grupos con 2 o más contratos
-    // 3. Calcular total mensual por grupo
-    // 4. Filtrar grupos con total >= umbral
-    // 5. Verificar duplicados
-    // 6. Solicitar número ROI consecutivo
-    // 7. Para cada grupo, solicitar confirmaciones
-    // 8. Crear MonthlyRaiModel
-    // 9. Guardar en base de datos
+  /// Importa y procesa RAI mensual desde Excel
+  Future<void> importAndProcessMonthlyRai() async {
+    debugPrint('MonthlyRaiViewModel: Botón RAI mensual presionado');
+    
+    // Limpiar estado anterior
+    _clearState();
     _setLoading(true);
+    
     try {
-      // TODO: Implementar lógica
-      _setLoading(false);
+      // Importar Excel
+      final result = await _importExcelUseCase.execute();
+      
+      if (result.hasError) {
+        _setError(result.errorMessage);
+        _setLoading(false);
+        return;
+      }
+      
+      if (!result.hasData) {
+        _setError('No se encontraron datos en el archivo');
+        _setLoading(false);
+        return;
+      }
+      
+      // Guardar datos de importación
+      _selectedFileName = result.fileName;
+      _selectedFilePath = result.filePath;
+      _totalRows = result.totalRows;
+      _importedContracts = result.contracts;
+      
+      debugPrint('MonthlyRaiViewModel: Registros importados: $_totalRows');
+      
+      // Procesar contratos para detectar candidatos mensuales
+      _monthlyCandidates = await _processMonthlyRaiUseCase(_importedContracts);
+      
+      debugPrint('MonthlyRaiViewModel: Candidatos mensuales generados: ${_monthlyCandidates.length}');
+      
+      notifyListeners();
     } catch (e) {
-      _setError(e.toString());
+      _setError('Error al procesar: ${e.toString()}');
+      debugPrint('MonthlyRaiViewModel: Error - $e');
+    } finally {
       _setLoading(false);
     }
   }
 
-  /// TODO: Implementar confirmación de operaciones vigentes
-  /// Confirma si tiene operaciones vigentes (SI/NO)
-  void setOperationsVigentes(String documentPeriodKey, bool hasOperations) {
-    // TODO: Implementar lógica de actualización
-    notifyListeners();
-  }
-
-  /// TODO: Implementar actualización de número ROI
-  /// Actualiza el número ROI actual
-  void updateRoiNumber(int roiNumber) {
-    _currentRoiNumber = roiNumber;
-    notifyListeners();
-  }
-
-  /// TODO: Implementar limpieza de datos
-  /// Limpia los datos procesados
-  void clearData() {
-    _contracts = [];
-    _monthlyRaiRecords = [];
-    _currentRoiNumber = 0;
-    notifyListeners();
+  void _clearState() {
+    _errorMessage = null;
+    _selectedFileName = null;
+    _selectedFilePath = null;
+    _totalRows = 0;
+    _importedContracts = [];
+    _monthlyCandidates = [];
   }
 
   void _setLoading(bool value) {
