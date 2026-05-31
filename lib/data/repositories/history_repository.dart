@@ -15,7 +15,19 @@ class HistoryRepository {
   /// Inserta un registro RAI diario en el historial
   Future<int> insertDailyRaiHistory(RaiRecordModel record) async {
     final db = await _databaseHelper.database;
-    return await db.insert('rai_history', record.toMap());
+    final data = {
+      'roi_number': record.roiNumber,
+      'type': record.type,
+      'contract': record.contrato,
+      'document': record.documento,
+      'client': record.cliente,
+      'operation_date': record.fechaOperacion?.toIso8601String(),
+      'amount': record.monto,
+      'period': null, // RAI diario no tiene periodo
+      'pdf_path': record.pdfPath,
+      'generated_at': DateTime.now().toIso8601String(),
+    };
+    return await db.insert('rai_history', data);
   }
 
   /// Inserta un registro RAI mensual en el historial
@@ -57,9 +69,18 @@ class HistoryRepository {
   /// Guarda un contrato procesado
   Future<int> saveProcessedContract(ProcessedContractModel model) async {
     final db = await _databaseHelper.database;
+    final data = {
+      'contract': model.contrato,
+      'roi_number': model.roiNumber,
+      'document': model.documento,
+      'client': model.cliente,
+      'amount': model.monto,
+      'operation_date': model.fechaOperacion?.toIso8601String(),
+      'created_at': model.createdAt?.toIso8601String(),
+    };
     return await db.insert(
       'processed_contracts',
-      model.toMap(),
+      data,
       conflictAlgorithm: ConflictAlgorithm.ignore,
     );
   }

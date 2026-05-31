@@ -5,11 +5,14 @@ import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../data/models/rai_record_model.dart';
 import '../../data/models/monthly_rai_model.dart';
+import '../../data/models/processed_contract_model.dart';
 import '../../data/repositories/pdf_repository.dart';
+import '../../data/repositories/history_repository.dart';
 
 /// ViewModel para la pantalla PreviewRai
 class PreviewRaiViewModel extends ChangeNotifier {
   final PdfRepository _pdfRepository = PdfRepository();
+  final HistoryRepository _historyRepository = HistoryRepository();
 
   bool _isLoading = false;
   bool _isGeneratingPdf = false;
@@ -97,6 +100,13 @@ class PreviewRaiViewModel extends ChangeNotifier {
       return null;
     }
 
+    // Verificar si el contrato ya fue procesado
+    final isProcessed = await _historyRepository.isContractProcessed(_dailyRaiRecord!.contrato);
+    if (isProcessed) {
+      _setError('Este contrato ya fue procesado.');
+      return null;
+    }
+
     _setGeneratingPdf(true);
     _clearError();
 
@@ -113,6 +123,31 @@ class PreviewRaiViewModel extends ChangeNotifier {
       _generatedPdfPath = pdfFile.path;
 
       debugPrint('PreviewRaiViewModel: PDF generado en ${pdfFile.path}');
+
+      // Actualizar el registro con la ruta del PDF
+      final recordWithPdf = updatedRecord.copyWith(pdfPath: pdfFile.path);
+
+      // Guardar en historial
+      await _historyRepository.insertDailyRaiHistory(recordWithPdf);
+      debugPrint('PreviewRaiViewModel: Guardado en historial');
+
+      // Guardar contrato como procesado
+      final processedContract = ProcessedContractModel(
+        contrato: _dailyRaiRecord!.contrato,
+        roiNumber: _dailyRaiRecord!.roiNumber,
+        documento: _dailyRaiRecord!.documento,
+        cliente: _dailyRaiRecord!.cliente,
+        monto: _dailyRaiRecord!.monto,
+        fechaOperacion: _dailyRaiRecord!.fechaOperacion,
+        fechaReporte: _dailyRaiRecord!.fechaReporte,
+        createdAt: DateTime.now(),
+      );
+      await _historyRepository.saveProcessedContract(processedContract);
+      debugPrint('PreviewRaiViewModel: Contrato marcado como procesado');
+
+      // Actualizar último ROI
+      await _historyRepository.updateLastRoiNumber(_dailyRaiRecord!.roiNumber);
+      debugPrint('PreviewRaiViewModel: Último ROI actualizado a ${_dailyRaiRecord!.roiNumber}');
 
       _setGeneratingPdf(false);
       return pdfFile.path;

@@ -350,7 +350,7 @@ class _PreviewRaiContentState extends State<_PreviewRaiContent> {
                   final fileName = pdfPath.split('/').last;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('PDF generado correctamente: $fileName'),
+                      content: Text('PDF generado y guardado en historial: $fileName'),
                       duration: const Duration(seconds: 3),
                     ),
                   );

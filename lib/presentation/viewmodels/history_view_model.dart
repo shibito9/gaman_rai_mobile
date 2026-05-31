@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
+import '../../data/repositories/history_repository.dart';
 
 /// ViewModel para la pantalla History
 class HistoryViewModel extends ChangeNotifier {
+  final HistoryRepository _historyRepository = HistoryRepository();
   bool _isLoading = false;
   String? _errorMessage;
   List<Map<String, dynamic>> _history = [];
@@ -10,18 +12,18 @@ class HistoryViewModel extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
   List<Map<String, dynamic>> get history => _history;
 
-  /// TODO: Implementar carga de historial
   /// Carga el historial de reportes generados
   Future<void> loadHistory() async {
-    // TODO: Implementar flujo completo:
-    // 1. Usar HistoryRepository.getHistory()
-    // 2. Actualizar estado con resultados
     _setLoading(true);
+    _clearError();
     try {
-      // TODO: Implementar lógica
+      final history = await _historyRepository.getRaiHistory();
+      _history = history;
+      debugPrint('HistoryViewModel: Cargados ${history.length} registros del historial');
       _setLoading(false);
     } catch (e) {
-      _setError(e.toString());
+      _setError('Error al cargar historial: ${e.toString()}');
+      debugPrint('HistoryViewModel: Error al cargar historial - $e');
       _setLoading(false);
     }
   }
@@ -94,7 +96,12 @@ class HistoryViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _clearError() {
+    _errorMessage = null;
+  }
+
   void clearError() {
-    _setError(null);
+    _clearError();
+    notifyListeners();
   }
 }
