@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/monthly_rai_view_model.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/currency_formatter.dart';
 
 /// Pantalla para procesar RAI continuo/mensual
@@ -163,6 +164,18 @@ class _MonthlyRaiContent extends StatelessWidget {
                                       'Joyas: ${candidate.descripcionJoyas}',
                                       style: Theme.of(context).textTheme.bodySmall,
                                     ),
+                                  const SizedBox(height: 12),
+                                  OutlinedButton.icon(
+                                    icon: const Icon(Icons.visibility),
+                                    label: const Text('Vista previa'),
+                                    onPressed: () {
+                                      Navigator.pushNamed(
+                                        context,
+                                        AppRoutes.previewRai,
+                                        arguments: {'monthlyRai': candidate},
+                                      );
+                                    },
+                                  ),
                                 ],
                               ),
                             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../viewmodels/daily_rai_view_model.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/currency_formatter.dart';
 
@@ -128,6 +129,18 @@ class _DailyRaiContent extends StatelessWidget {
                                       Text(
                                         'Joyas: ${record.descripcionJoyas}',
                                         style: Theme.of(context).textTheme.bodySmall,
+                                      ),
+                                      const SizedBox(height: 12),
+                                      OutlinedButton.icon(
+                                        icon: const Icon(Icons.visibility),
+                                        label: const Text('Vista previa'),
+                                        onPressed: () {
+                                          Navigator.pushNamed(
+                                            context,
+                                            AppRoutes.previewRai,
+                                            arguments: {'dailyRai': record},
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),

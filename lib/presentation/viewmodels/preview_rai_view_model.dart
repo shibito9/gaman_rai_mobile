@@ -9,30 +9,71 @@ class PreviewRaiViewModel extends ChangeNotifier {
   RaiRecordModel? _dailyRaiRecord;
   MonthlyRaiModel? _monthlyRaiRecord;
   String? _generatedPdfPath;
+  String? _clienteFrecuente;
+  String? _operacionesVigentes;
+  String? _observaciones;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   RaiRecordModel? get dailyRaiRecord => _dailyRaiRecord;
   MonthlyRaiModel? get monthlyRaiRecord => _monthlyRaiRecord;
   String? get generatedPdfPath => _generatedPdfPath;
+  String? get clienteFrecuente => _clienteFrecuente;
+  String? get operacionesVigentes => _operacionesVigentes;
+  String? get observaciones => _observaciones;
 
-  /// TODO: Implementar carga de RAI diario para vista previa
+  bool get isDaily => _dailyRaiRecord != null;
+  bool get isMonthly => _monthlyRaiRecord != null;
+
   /// Carga un registro RAI diario para vista previa
   void loadDailyRai(RaiRecordModel raiRecord) {
     _dailyRaiRecord = raiRecord;
     _monthlyRaiRecord = null;
+    _clienteFrecuente = raiRecord.clienteFrecuente;
+    _operacionesVigentes = raiRecord.operacionesVigentes;
+    _observaciones = raiRecord.observaciones;
     notifyListeners();
   }
 
-  /// TODO: Implementar carga de RAI mensual para vista previa
   /// Carga un registro RAI mensual para vista previa
   void loadMonthlyRai(MonthlyRaiModel monthlyRai) {
     _monthlyRaiRecord = monthlyRai;
     _dailyRaiRecord = null;
+    _clienteFrecuente = monthlyRai.clienteFrecuente;
+    _operacionesVigentes = monthlyRai.operacionesVigentes;
+    _observaciones = monthlyRai.observaciones;
     notifyListeners();
   }
 
-  /// TODO: Implementar generación de PDF
+  /// Actualiza cliente frecuente
+  void setClienteFrecuente(String value) {
+    _clienteFrecuente = value;
+    notifyListeners();
+  }
+
+  /// Actualiza operaciones vigentes
+  void setOperacionesVigentes(String value) {
+    _operacionesVigentes = value;
+    notifyListeners();
+  }
+
+  /// Actualiza observaciones
+  void setObservaciones(String value) {
+    _observaciones = value;
+    notifyListeners();
+  }
+
+  /// Confirma los datos (validación básica)
+  String? validateAndConfirm() {
+    if (_clienteFrecuente == null || _clienteFrecuente!.isEmpty) {
+      return 'Debe seleccionar si el cliente es Nuevo o Frecuente';
+    }
+    if (_operacionesVigentes == null || _operacionesVigentes!.isEmpty) {
+      return 'Debe seleccionar si tiene operaciones vigentes (SI/NO)';
+    }
+    return null; // Validación exitosa
+  }
+
   /// Genera el PDF del RAI actual
   Future<void> generatePdf() async {
     // TODO: Implementar flujo completo:
@@ -49,7 +90,6 @@ class PreviewRaiViewModel extends ChangeNotifier {
     }
   }
 
-  /// TODO: Implementar confirmación de generación
   /// Confirma la generación y guarda en historial
   Future<void> confirmGeneration() async {
     // TODO: Implementar flujo completo:
@@ -66,30 +106,29 @@ class PreviewRaiViewModel extends ChangeNotifier {
     }
   }
 
-  /// TODO: Implementar vista previa de PDF
-  /// Abre una vista previa del PDF generado
+  /// Vista previa de PDF
   Future<void> previewPdf() async {
     // TODO: Implementar lógica usando GenerateRaiPdfUseCase.previewPdf()
   }
 
-  /// TODO: Implementar compartir PDF
   /// Comparte el PDF generado
   Future<void> sharePdf() async {
     // TODO: Implementar lógica usando GenerateRaiPdfUseCase.sharePdf()
   }
 
-  /// TODO: Implementar impresión de PDF
   /// Abre el diálogo de impresión del sistema
   Future<void> printPdf() async {
     // TODO: Implementar lógica usando GenerateRaiPdfUseCase.printPdf()
   }
 
-  /// TODO: Implementar limpieza de datos
   /// Limpia los datos de vista previa
   void clearData() {
     _dailyRaiRecord = null;
     _monthlyRaiRecord = null;
     _generatedPdfPath = null;
+    _clienteFrecuente = null;
+    _operacionesVigentes = null;
+    _observaciones = null;
     notifyListeners();
   }
 
